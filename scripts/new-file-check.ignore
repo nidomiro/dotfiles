@@ -1,0 +1,10 @@
+# Home-relative globs (bash `case` patterns; `*` also matches `/`) that
+# scripts/new-file-check.sh does not report. Runtime files ignored by a
+# .gitignore in the repo (e.g. omp sessions) need no entry here.
+
+# secrets live outside the repo
+.shell/secrets.sh
+# keyring and agent state
+.gnupg/*
+# tools installed into ~/bin by other means
+bin/*

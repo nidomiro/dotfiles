@@ -1,4 +1,4 @@
 .idea
-shell-common/.shell/secrets.sh
+mise.local.toml
 fish/.config/fish/fish_variables
 .DS_Store

@@ -1,49 +1,60 @@
 # dotfiles
 
-Execute in this directory:
+Deployed with [mise dotfiles](https://mise.jdx.dev/dotfiles.html) (mise 2026.11.7 or newer). Every
+top-level folder is a group (the old stow package); `mise.toml` declares them. See `mise.md` for where
+local changes show up.
 
-# Linux
+## Per machine
 
-```shell
-[ -d ~/.config/fish ] && [ ! -L ~/.config/fish ] && rm -rf ~/.config/fish
-stow -v -R -t ~ gpg-linux
-stow -v -R -t ~ shell-common
-stow -v -R -t ~ bash
-stow -v -R -t ~ fish
-stow -v -R -t ~ git
-stow -v -R -t ~ worktrunk
-stow -v -R -t ~ fence
-stow -v -R -t ~ herdr
-stow -v -R -t ~ ghostty
-stow -v -R -t ~ omp
+Select the groups in `mise.local.toml` (gitignored), then apply:
 
+```toml
+[bootstrap]
+dotfile_groups = ["gpg-linux", "shell-common", "bash", "fish", "git", "worktrunk", "fence", "herdr", "ghostty", "omp"]
 ```
 
-# MacOS
+- Linux: `gpg-linux`
+- macOS: `gpg-macos`, `ghostty-macos`, `zsh`, `macos`, `zed-macos` (instead of `gpg-linux`)
+- Sign commits: add `git-gpgsign`
 
 ```shell
-[ -d ~/.config/fish ] && [ ! -L ~/.config/fish ] && rm -rf ~/.config/fish
-stow -v -R -t ~ gpg-macos
-stow -v -R -t ~ shell-common
-stow -v -R -t ~ bash
-stow -v -R -t ~ fish
-stow -v -R -t ~ git
-stow -v -R -t ~ worktrunk
-stow -v -R -t ~ fence
-stow -v -R -t ~ herdr
-stow -v -R -t ~ ghostty
-stow -v -R -t ~ ghostty-macos
-stow -v -R -t ~ zsh
-stow -v -R -t ~ macos
-stow -v -R -t ~ omp
-stow -v -R -t ~ zed-macos
+mise trust
+mise dot apply --prompt-secrets
 ```
 
-# enable gpg-sign
+`--prompt-secrets` asks for the git name and email (rendered to `~/.gitconfig.local`, never committed). Instead
+of prompting, export `DOTFILES_GIT_NAME` and `DOTFILES_GIT_EMAIL`. The file is only created when missing; edit
+it directly to change the identity.
+
+Day to day: edits to linked files show up in `git status`; `mise dot status` checks a machine against the repo;
+rerun `mise dot apply` after files were added or removed.
+
+mise links every file separately and never a whole folder, and it ignores files an application creates in those
+folders (new fish functions, omp's `models.yml`, ...). `mise run new-file-check` lists them, and files whose link was
+replaced by a real file. Runtime files that a `.gitignore` in the repo already ignores (omp sessions, caches,
+`fish_variables`) are skipped; add anything else to `scripts/new-file-check.ignore`. Move a reported file into the
+matching group folder, `git add` it, and run `mise dot apply`.
+
+## Moving a machine over from stow
+
+mise refuses to replace a link with a folder, so remove the folder links stow made first (`--force` would also
+do it). Create `mise.local.toml` as described above. Stop all omp instances, then, from this directory (fish):
 
 ```shell
-stow -v -R -t ~ git-gpgsign
+rm ~/.shell ~/.config/fish ~/.config/fence ~/.omp/agent
+# keep omp's state: move the old agent folder into place, minus the files mise links
+mv ~/workspace/nidomiro.de/dotfiles/omp/.omp/agent ~/.omp/agent
+for f in (git ls-files omp/.omp/agent | string replace omp/ '')
+    rm ~/$f
+end
+mise trust
+mise dot apply --prompt-secrets
 ```
+
+Drop `~/.config/worktrunk`, `~/.config/ghostty` and `~/.config/herdr` from the `rm` if they are real folders
+(`ls -ld` shows a link only when stow folded them). The other stow links are replaced without further steps.
+
+`~/.shell/secrets.sh` is no longer in the repo: create it directly in `~/.shell/`.
 
 # Secret scanning (gitleaks)
 

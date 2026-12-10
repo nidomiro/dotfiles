@@ -1,5 +1,82 @@
+min_version = "2026.11.7"
+
 [tools]
 gitleaks = "8.30.1"
+
+[settings]
+# the repo itself is the dotfiles root (relative to this file)
+dotfiles.root = "."
+# relative links like stow made (e.g. ~/.bashrc -> workspace/.../bash/.bashrc)
+dotfiles.relative_symlinks = true
+
+# Values for git/.gitconfig.local.tera. Supply them via the environment or
+# `mise dot apply --prompt-secrets`.
+[bootstrap.secrets]
+git_name = "DOTFILES_GIT_NAME"
+git_email = "DOTFILES_GIT_EMAIL"
+
+# Which groups a machine deploys is chosen in `mise.local.toml` (gitignored):
+#
+#   [bootstrap]
+#   dotfile_groups = ["gpg-linux", "shell-common", "bash", "fish", "git", ...]
+#
+# Every group deploys only files committed to git (`manifest = "git"`) and links
+# each file, never a whole folder. mise ignores files an application creates
+# in those folders; `mise run new-file-check` lists them.
+
+[dotfile_groups.bash]
+manifest = "git"
+
+[dotfile_groups.fence]
+manifest = "git"
+
+[dotfile_groups.fish]
+manifest = "git"
+
+[dotfile_groups.ghostty]
+manifest = "git"
+
+[dotfile_groups.ghostty-macos]
+manifest = "git"
+
+[dotfile_groups.git]
+manifest = "git"
+
+[dotfile_groups.git.entries]
+# created once per machine, then owned by the machine
+"~/.gitconfig.local" = { source = ".gitconfig.local.tera", mode = "template", create_if_missing = true, permissions = "0600" }
+
+[dotfile_groups.git-gpgsign]
+manifest = "git"
+
+[dotfile_groups.gpg-linux]
+manifest = "git"
+
+[dotfile_groups.gpg-macos]
+manifest = "git"
+
+[dotfile_groups.herdr]
+manifest = "git"
+
+[dotfile_groups.macos]
+manifest = "git"
+
+[dotfile_groups.omp]
+manifest = "git"
+# stow ignored this file; mise would link it to ~/.gitignore
+exclude = [".gitignore"]
+
+[dotfile_groups.shell-common]
+manifest = "git"
+
+[dotfile_groups.worktrunk]
+manifest = "git"
+
+[dotfile_groups.zed-macos]
+manifest = "git"
+
+[dotfile_groups.zsh]
+manifest = "git"
 
 [tasks.secrets-scan]
 description = "Scan staged changes for secrets (pre-commit)"
@@ -8,6 +85,10 @@ run = "gitleaks protect --staged --redact --verbose"
 [tasks.secrets-scan-ci]
 description = "Scan full git history for secrets (CI)"
 run = "gitleaks detect --redact --verbose"
+
+[tasks.new-file-check]
+description = "List files in per-file linked folders that are new or not links into the repo"
+run = "scripts/new-file-check.sh"
 
 [tasks.setup]
 description = "Install tools and the git pre-commit hook"
