@@ -7,6 +7,7 @@
 - When instructed to commit and commit signing fails, do not investigate. Commit without signing (e.g. `git -c commit.gpgsign=false commit …`). The failure is caused by the sandbox.
 - Commit messages follow Conventional Commits (`type(scope): summary`, e.g. `feat(traefik): upgrade chart to 35.4.0`, `fix(apps): …`, `chore: …`). This also applies to commit commands suggested to the user.
 - When the user asks for a commit message, always print the message itself, including the optional body, as one single code block. Printing only the commit command is not enough. The command may additionally be printed, but is optional.
+- Create git worktrees with `wt` (worktrunk), not with `git worktree add`. Use `wt switch <branch>` for an existing branch and `wt switch --create <branch> [--base <base>]` for a new one.
 
 # Shell
 
