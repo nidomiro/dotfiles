@@ -8,3 +8,11 @@
 .gnupg/*
 # tools installed into ~/bin by other means
 bin/*
+# herdr runtime state (config.toml itself is tracked)
+.config/herdr/session-snapshots/*
+.config/herdr/session.json
+.config/herdr/*.log
+.config/herdr/release-notes.json
+.config/herdr/.plugins.lock
+# worktrunk lock file
+.config/worktrunk/*.lock
