@@ -11,8 +11,11 @@
     ],
     "denyRead": [
       "/var/run/docker.sock",
+      "/run/docker.sock",
+      "/run/user/1000",
       "**/secrets/**/*",
       "~/.terraform.d/credentials.tfrc.json",
+      "~/.config/Bitwarden CLI/**",
     ],
     "denyWrite": ["/var/run/docker.sock"],
   },
