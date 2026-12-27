@@ -1,11 +1,11 @@
-function omp --description 'Zwingt Herdr-Wiederherstellungen zurück in fence'
+function omp --wraps omp --description 'omp mit Repo-GH_TOKEN, in Herdr innerhalb von fence'
+    # HERDR_ENV ist in jedem Herdr-Pane gesetzt, auch beim Wiederherstellen einer Sitzung.
     if set -q HERDR_ENV
-        # Herdr versucht gerade die Sitzung wiederherzustellen.
-        # Wir injizieren die Umgebungsvariable und packen 'fence' wieder davor!
-        env HERDR_AGENT=omp fence -- command omp $argv
+        fomp $argv
     else
-        # Außerhalb von Herdr (oder beim ersten manuellen Aufruf):
-        # Führe omp ganz normal aus (bzw. greift hier Ihr normales fomp-Kürzel)
-        command omp $argv
+        set --local token (github_agent_token)
+        set --local token_env
+        test -n "$token"; and set token_env "GH_TOKEN=$token"
+        env $token_env omp $argv
     end
 end
