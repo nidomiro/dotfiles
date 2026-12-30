@@ -1,5 +1,5 @@
-function omp --wraps omp --description 'omp mit Repo-GH_TOKEN, in Herdr innerhalb von fence'
-    # HERDR_ENV ist in jedem Herdr-Pane gesetzt, auch beim Wiederherstellen einer Sitzung.
+function omp --wraps omp --description 'omp with the repo GH_TOKEN, in fence inside Herdr'
+    # HERDR_ENV is set in every Herdr pane, including while restoring a session.
     if set -q HERDR_ENV
         fomp $argv
     else

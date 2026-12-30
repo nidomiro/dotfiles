@@ -1,4 +1,4 @@
-function github_agent_token --description 'GitHub-Agent-Token für das origin-Repo ausgeben'
+function github_agent_token --description 'Print the GitHub agent token for the origin repo'
     set --local repo (git remote get-url origin 2>/dev/null \
         | string replace --filter --regex '^.*github\.com[:/](.+?)(\.git)?$' '$1')
     test -n "$repo"; or return 1
